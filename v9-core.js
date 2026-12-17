@@ -797,13 +797,14 @@
     });
   }
 
-  // 將結尾標點（！ ？ 。 ， 、 ） 」 ：）黏合在前一字旁，杜絕孤立標點換行！
+  // 將結尾標點（！ ？ 。 ， 、 ） 」 ：）與前一個注音字黏合、開頭括號與後一個注音字黏合，杜絕孤立標點換行且絕不讓整句溢出！
   const _origTextToZyV8 = window.textToZhuyinRubyHTML;
   if (typeof _origTextToZyV8 === "function") {
     window.textToZhuyinRubyHTML = function textToZhuyinRubyHTML_v9(str) {
       let html = _origTextToZyV8(str);
       if (html) {
-        html = html.replace(/(<span class="tw-zy-w">[\s\S]*?<\/span><\/span>)([！？。，、：）」】]+)/g, '<span class="v9-zy-keep">$1$2</span>');
+        html = html.replace(/(<span class="tw-zy-w">(?:(?!<span class="tw-zy-w">)[\s\S])*?<\/span><\/span>)([！？。，、：）」】]+)/g, '<span class="v9-zy-keep">$1$2</span>');
+        html = html.replace(/([（「【]+)(<span class="tw-zy-w">(?:(?!<span class="tw-zy-w">)[\s\S])*?<\/span><\/span>)/g, '<span class="v9-zy-keep">$1$2</span>');
       }
       return html;
     };
